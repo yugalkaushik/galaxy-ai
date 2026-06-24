@@ -9,6 +9,7 @@ import FlowCanvas from "@/components/canvas/FlowCanvas"
 import HistoryPanel from "@/components/canvas/HistoryPanel"
 import FloatingToolbar from "@/components/canvas/FloatingToolbar"
 import NodePicker from "@/components/canvas/NodePicker"
+import TopBar from "@/components/canvas/TopBar"
 import type { Node, Edge } from "@xyflow/react"
 import type { NodeData } from "@/lib/types"
 
@@ -91,8 +92,9 @@ export default function WorkflowCanvasPage({
   }, [])
 
   return (
-    <div className="flex h-[calc(100vh-61px)]">
+    <div className="flex h-full">
       <div className="flex-1 relative">
+        <TopBar workflowId={workflowId} />
         <ReactFlowProvider>
           <FlowCanvas />
           <FloatingToolbar />

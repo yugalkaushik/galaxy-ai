@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-export type NodeType = "request-inputs" | "crop-image" | "gemini" | "response"
+export type NodeType = "request-inputs" | "crop-image" | "gemini" | "response" | "sticky-note"
 
 export type FieldType = "text_field" | "image_field"
 
@@ -60,7 +60,7 @@ export const geminiConfigSchema = z.object({
 
 export const nodeDataSchema = z.object({
   label: z.string(),
-  nodeType: z.enum(["request-inputs", "crop-image", "gemini", "response"]),
+  nodeType: z.enum(["request-inputs", "crop-image", "gemini", "response", "sticky-note"]),
   fields: z.array(fieldConfigSchema).optional(),
   cropConfig: cropImageConfigSchema.optional(),
   geminiConfig: geminiConfigSchema.optional(),

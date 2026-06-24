@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect } from "react"
-import { X, ChevronRight, ChevronDown, Circle } from "lucide-react"
 import { useHistoryStore } from "@/stores/history-store"
+import { X, ChevronDown, CheckCircle, XCircle, AlertTriangle, Clock } from "lucide-react"
+import { useState } from "react"
 
 interface HistoryPanelProps {
   workflowId: string
@@ -10,240 +10,121 @@ interface HistoryPanelProps {
   onClose: () => void
 }
 
-function statusColor(status: string): string {
+function statusBadge(status: string) {
   switch (status) {
     case "success":
-      return "#22c55e"
+      return { icon: <CheckCircle className="w-3.5 h-3.5" />, bg: "bg-[#dcfce7]", text: "text-[#15803d]", label: "Success" }
     case "failed":
-      return "#ef4444"
+      return { icon: <XCircle className="w-3.5 h-3.5" />, bg: "bg-[#fef2f2]", text: "text-[#dc2626]", label: "Failed" }
     case "partial":
-      return "#eab308"
-    case "running":
-    case "pending":
-      return "#a855f7"
+      return { icon: <AlertTriangle className="w-3.5 h-3.5" />, bg: "bg-[#fef9c3]", text: "text-[#a16207]", label: "Partial" }
     default:
-      return "#6b7280"
+      return { icon: <Clock className="w-3.5 h-3.5" />, bg: "bg-[#f3f4f6]", text: "text-[#6b7280]", label: status }
   }
 }
 
-function statusBg(status: string): string {
-  switch (status) {
-    case "success":
-      return "bg-[rgba(34,197,94,0.1)]"
-    case "failed":
-      return "bg-[rgba(239,68,68,0.1)]"
-    case "partial":
-      return "bg-[rgba(234,179,8,0.1)]"
-    case "running":
-    case "pending":
-      return "bg-[rgba(168,85,247,0.1)]"
-    default:
-      return "bg-[rgba(107,114,128,0.1)]"
-  }
-}
-
-function statusTextColor(status: string): string {
-  switch (status) {
-    case "success":
-      return "text-[#22c55e]"
-    case "failed":
-      return "text-[#ef4444]"
-    case "partial":
-      return "text-[#eab308]"
-    case "running":
-    case "pending":
-      return "text-[#a855f7]"
-    default:
-      return "text-text-muted"
-  }
-}
-
-function formatDuration(ms: number | undefined): string {
-  if (ms == null) return ""
-  if (ms < 1000) return `${ms}ms`
-  if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`
-  return `${Math.floor(ms / 60000)}m ${Math.floor((ms % 60000) / 1000)}s`
-}
-
-function formatTimestamp(dateStr: string): string {
-  const date = new Date(dateStr)
-  return date.toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-}
-
-export default function HistoryPanel({
-  workflowId,
-  isOpen,
-  onClose,
-}: HistoryPanelProps) {
+export default function HistoryPanel({ workflowId, isOpen, onClose }: HistoryPanelProps) {
   const runs = useHistoryStore((s) => s.runs)
-  const loading = useHistoryStore((s) => s.loading)
-  const fetchRuns = useHistoryStore((s) => s.fetchRuns)
   const toggleExpand = useHistoryStore((s) => s.toggleExpand)
-
-  useEffect(() => {
-    if (isOpen) {
-      fetchRuns(workflowId)
-    }
-  }, [isOpen, workflowId, fetchRuns])
+  const [activeTab, setActiveTab] = useState<"ui" | "api">("ui")
+  const [filter, setFilter] = useState("all")
 
   if (!isOpen) return null
 
+  const filteredRuns = filter === "all" ? runs : runs.filter((r) => r.status === filter)
+
   return (
-    <div className="w-[320px] shrink-0 border-l border-[#2a2a32] bg-[#0a0a0b] flex flex-col h-full">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#2a2a32] shrink-0">
-        <h2 className="text-sm font-semibold text-white">History</h2>
-        <button
-          onClick={onClose}
-          className="flex items-center justify-center w-7 h-7 rounded-lg text-text-muted hover:text-white hover:bg-[#252530] transition-colors"
-        >
+    <div className="w-80 h-full bg-white border-l border-[#e5e7eb] flex flex-col shrink-0 overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#e5e7eb]">
+        <h3 className="text-sm font-semibold text-[#111827]">Execution History</h3>
+        <button onClick={onClose} className="text-[#9ca3af] hover:text-[#111827] transition-colors">
           <X className="w-4 h-4" />
         </button>
       </div>
 
+      <div className="flex px-4 py-2 gap-1 border-b border-[#e5e7eb]">
+        <button onClick={() => setActiveTab("ui")}
+          className={`flex-1 text-xs py-1.5 rounded-full font-medium transition-colors ${activeTab === "ui" ? "bg-[#111827] text-white" : "text-[#6b7280] hover:bg-[#f3f4f6]"}`}
+        >UI Runs</button>
+        <button onClick={() => setActiveTab("api")}
+          className={`flex-1 text-xs py-1.5 rounded-full font-medium transition-colors ${activeTab === "api" ? "bg-[#111827] text-white" : "text-[#6b7280] hover:bg-[#f3f4f6]"}`}
+        >API Runs</button>
+      </div>
+
+      <div className="flex items-center justify-between px-4 py-2 border-b border-[#e5e7eb]">
+        <span className="text-xs text-[#6b7280] font-medium">Run history</span>
+        <div className="relative">
+          <select value={filter} onChange={(e) => setFilter(e.target.value)}
+            className="appearance-none bg-white border border-[#e5e7eb] rounded-lg px-2.5 py-1 pr-7 text-xs text-[#111827] outline-none cursor-pointer"
+          >
+            <option value="all">All</option>
+            <option value="success">Success</option>
+            <option value="failed">Failed</option>
+            <option value="partial">Partial</option>
+            <option value="running">Running</option>
+          </select>
+          <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9ca3af] pointer-events-none" />
+        </div>
+      </div>
+
       <div className="flex-1 overflow-y-auto">
-        {loading && (
-          <div className="flex items-center justify-center py-12">
-            <div className="flex items-center gap-2 text-sm text-text-muted">
-              <div className="w-4 h-4 border-2 border-text-muted border-t-transparent rounded-full animate-spin" />
-              Loading runs...
-            </div>
+        {filteredRuns.length === 0 ? (
+          <div className="flex items-center justify-center h-32 mx-4 my-4 border border-dashed border-[#e5e7eb] rounded-lg">
+            <p className="text-xs text-[#9ca3af]">No runs for this filter yet.</p>
           </div>
-        )}
-
-        {!loading && runs.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-            <div className="w-12 h-12 rounded-xl bg-[#131316] border border-[#2a2a32] flex items-center justify-center mb-3">
-              <Circle className="w-6 h-6 text-text-muted" />
-            </div>
-            <p className="text-sm text-text-muted">
-              No runs yet. Execute the workflow to see history.
-            </p>
-          </div>
-        )}
-
-        {!loading &&
-          runs.map((run, index) => (
-            <div key={run.id} className="border-b border-[#2a2a32]">
-              <button
-                onClick={() => toggleExpand(run.id)}
-                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[#131316] transition-colors text-left"
-              >
-                {run.expanded ? (
-                  <ChevronDown className="w-3.5 h-3.5 text-text-muted shrink-0" />
-                ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-text-muted shrink-0" />
-                )}
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-white font-medium truncate">
-                      Run #{runs.length - index}
+        ) : (
+          <div className="px-2 py-1">
+            {filteredRuns.map((run) => {
+              const badge = statusBadge(run.status)
+              return (
+                <div key={run.id} className="mb-1">
+                  <button
+                    onClick={() => toggleExpand(run.id)}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-[#f3f4f6] transition-colors text-left"
+                  >
+                    <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${badge.bg} ${badge.text}`}>
+                      {badge.icon}{badge.label}
                     </span>
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${statusBg(run.status)} ${statusTextColor(run.status)}`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          (run.status as string) === "running" ? "animate-pulse" : ""
-                        }`}
-                        style={{
-                          backgroundColor: statusColor(run.status),
-                          boxShadow:
-                            (run.status as string) === "running"
-                              ? `0 0 8px ${statusColor(run.status)}`
-                              : undefined,
-                        }}
-                      />
-                      {run.status}
+                    <span className="text-xs text-[#6b7280] flex-1">
+                      {new Date(run.startedAt).toLocaleString()}
                     </span>
-                  </div>
-                  <div className="flex items-center gap-3 mt-1">
-                    <span className="text-xs text-text-muted">
-                      {formatTimestamp(run.startedAt)}
+                    <span className="text-[10px] text-[#9ca3af]">
+                      {run.duration ? `${(run.duration / 1000).toFixed(1)}s` : ""}
                     </span>
-                    {run.duration != null && (
-                      <span className="text-xs text-text-muted">
-                        {formatDuration(run.duration)}
-                      </span>
-                    )}
-                    <span
-                      className={`text-xs px-1.5 py-0.5 rounded ${
-                        run.scope === "full"
-                          ? "bg-[rgba(34,197,94,0.1)] text-[#22c55e]"
-                          : run.scope === "partial"
-                            ? "bg-[rgba(234,179,8,0.1)] text-[#eab308]"
-                            : "bg-[rgba(234,179,8,0.1)] text-[#eab308]"
-                      }`}
-                    >
-                      {run.scope}
-                    </span>
-                  </div>
-                </div>
-              </button>
+                    <span className="text-[10px] text-[#9ca3af] capitalize">{run.scope}</span>
+                  </button>
 
-              {run.expanded && (
-                <div className="border-t border-[#2a2a32]">
-                  {run.nodeRuns.map((nodeRun) => (
-                    <div
-                      key={nodeRun.id}
-                      className="flex flex-col gap-1 px-4 py-2.5 pl-10 border-b border-[#1f1f26] last:border-0"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            nodeRun.status === "running" ? "animate-pulse" : ""
-                          }`}
-                          style={{
-                            backgroundColor: statusColor(nodeRun.status),
-                            boxShadow:
-                              nodeRun.status === "running"
-                                ? `0 0 6px ${statusColor(nodeRun.status)}`
-                                : undefined,
-                          }}
-                        />
-                        <span className="text-xs text-white font-medium">
-                          {nodeRun.nodeName}
-                        </span>
-                        <span className="text-xs text-text-muted">
-                          {nodeRun.nodeType}
-                        </span>
-                        {nodeRun.duration != null && (
-                          <span className="text-xs text-text-muted ml-auto">
-                            {formatDuration(nodeRun.duration)}
-                          </span>
-                        )}
-                      </div>
-
-                      {nodeRun.status === "failed" && nodeRun.error && (
-                        <p className="text-xs text-[#ef4444] mt-1 pl-3.5 line-clamp-2">
-                          {nodeRun.error}
-                        </p>
-                      )}
-
-                      {Object.keys(nodeRun.inputs).length > 0 && (
-                        <div className="text-xs text-text-muted mt-1 pl-3.5 truncate">
-                          <span className="text-[#6b7280]">in: </span>
-                          {JSON.stringify(nodeRun.inputs)}
-                        </div>
-                      )}
-
-                      {Object.keys(nodeRun.outputs).length > 0 && (
-                        <div className="text-xs text-text-muted mt-0.5 pl-3.5 truncate">
-                          <span className="text-[#6b7280]">out: </span>
-                          {JSON.stringify(nodeRun.outputs)}
-                        </div>
-                      )}
+                  {run.expanded && (
+                    <div className="ml-4 border-l-2 border-[#e5e7eb] pl-3 py-1 space-y-1">
+                      {run.nodeRuns.map((nr) => {
+                        const nb = statusBadge(nr.status)
+                        return (
+                          <div key={nr.id} className="py-1">
+                            <div className="flex items-center gap-2">
+                              <span className={`w-1.5 h-1.5 rounded-full ${nr.status === "success" ? "bg-[#22c55e]" : nr.status === "failed" ? "bg-[#ef4444]" : "bg-[#f59e0b]"}`} />
+                              <span className="text-xs font-medium text-[#111827]">{nr.nodeName}</span>
+                              <span className="text-[10px] text-[#9ca3af]">
+                                {nr.duration ? `${(nr.duration / 1000).toFixed(2)}s` : ""}
+                              </span>
+                            </div>
+                            {nr.error && (
+                              <p className="text-[10px] text-[#dc2626] mt-0.5 ml-3.5">{nr.error}</p>
+                            )}
+                            {nr.outputs && Object.keys(nr.outputs).length > 0 && (
+                              <pre className="text-[10px] text-[#6b7280] mt-0.5 ml-3.5 bg-[#f9fafb] rounded p-1.5 overflow-x-auto max-h-20">
+                                {JSON.stringify(nr.outputs, null, 2)}
+                              </pre>
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
+              )
+            })}
+          </div>
+        )}
       </div>
     </div>
   )

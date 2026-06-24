@@ -4,7 +4,6 @@ import { useCallback, useRef, useEffect } from "react"
 import {
   ReactFlow,
   Background,
-  Controls,
   MiniMap,
   useReactFlow,
   BackgroundVariant,
@@ -17,12 +16,15 @@ import RequestInputsNode from "@/components/nodes/RequestInputsNode"
 import CropImageNode from "@/components/nodes/CropImageNode"
 import GeminiNode from "@/components/nodes/GeminiNode"
 import ResponseNode from "@/components/nodes/ResponseNode"
+import StickyNoteNode from "@/components/nodes/StickyNoteNode"
+import { Minimize2, Map } from "lucide-react"
 
 const nodeTypes: NodeTypes = {
   "request-inputs": RequestInputsNode,
   "crop-image": CropImageNode,
-  "gemini": GeminiNode,
-  "response": ResponseNode,
+  gemini: GeminiNode,
+  response: ResponseNode,
+  "sticky-note": StickyNoteNode,
 }
 
 const PROTECTED_NODE_TYPES = ["request-inputs", "response"]
@@ -30,23 +32,23 @@ const PROTECTED_NODE_TYPES = ["request-inputs", "response"]
 function nodeColorByType(type: string): string {
   switch (type) {
     case "request-inputs":
-      return "#8b5cf6"
+      return "#3b82f6"
     case "crop-image":
       return "#ec4899"
     case "gemini":
       return "#22c55e"
     case "response":
-      return "#3b82f6"
+      return "#6366f1"
     default:
       return "#6b7280"
   }
 }
 
-const connectionLineStyle = { stroke: "#8b5cf6" }
+const connectionLineStyle = { stroke: "#f59e0b" }
 
 const defaultEdgeOptions = {
   animated: true,
-  style: { stroke: "#7c3aed", strokeWidth: 2 },
+  style: { stroke: "#f59e0b", strokeWidth: 2 },
 }
 
 export default function FlowCanvas() {
@@ -59,6 +61,7 @@ export default function FlowCanvas() {
   const loadWorkflow = useWorkflowStore((s) => s.loadWorkflow)
 
   const miniMapVisible = useCanvasStore((s) => s.miniMapVisible)
+  const toggleMiniMap = useCanvasStore((s) => s.toggleMiniMap)
   const fitView = useCanvasStore((s) => s.fitView)
 
   const { fitView: rfFitView } = useReactFlow()
@@ -87,7 +90,9 @@ export default function FlowCanvas() {
 
       if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault()
-        const selectedNodes = useWorkflowStore.getState().nodes.filter((n) => n.selected)
+        const selectedNodes = useWorkflowStore
+          .getState()
+          .nodes.filter((n) => n.selected)
         for (const node of selectedNodes) {
           if (!PROTECTED_NODE_TYPES.includes(node.data.nodeType)) {
             useWorkflowStore.getState().pushSnapshot()
@@ -136,7 +141,7 @@ export default function FlowCanvas() {
         const url = URL.createObjectURL(blob)
         const a = document.createElement("a")
         a.href = url
-        a.download = `workflow-export.json`
+        a.download = "workflow-export.json"
         a.click()
         URL.revokeObjectURL(url)
         return
@@ -176,8 +181,7 @@ export default function FlowCanvas() {
             pushSnapshot()
             loadWorkflow(json.nodes as never, json.edges as never)
           }
-        } catch {
-        }
+        } catch {}
       }
       reader.readAsText(file)
       if (fileInputRef.current) {
@@ -209,18 +213,14 @@ export default function FlowCanvas() {
         deleteKeyCode={null}
         multiSelectionKeyCode="Shift"
         selectionKeyCode={null}
-        className="bg-[#0a0a0b]"
+        className="bg-[#fafafa]"
         proOptions={{ hideAttribution: true }}
       >
         <Background
           variant={BackgroundVariant.Dots}
-          color="#333"
+          color="#d1d5db"
           gap={20}
-        />
-
-        <Controls
-          position="bottom-left"
-          className="[&>button]:!bg-[#131316] [&>button]:!border-b-[#2a2a32] [&>button]:!fill-[#9ca3af] [&>button:hover]:!bg-[#1a1a1f]"
+          size={1.5}
         />
 
         {miniMapVisible && (
@@ -228,15 +228,38 @@ export default function FlowCanvas() {
             nodeColor={minimapNodeColor}
             position="bottom-right"
             style={{
-              backgroundColor: "#131316",
-              border: "1px solid #2a2a32",
+              width: 200,
+              height: 130,
+              backgroundColor: "#ffffff",
+              border: "1px solid #e5e7eb",
+              borderRadius: 8,
             }}
-            maskColor="rgba(10, 10, 11, 0.7)"
+            maskColor="rgba(255,255,255,0.6)"
             pannable
             zoomable
           />
         )}
       </ReactFlow>
+
+      {miniMapVisible && (
+        <button
+          onClick={toggleMiniMap}
+          className="absolute z-10 w-5 h-5 rounded bg-white border border-[#e5e7eb] hover:bg-[#f3f4f6] flex items-center justify-center text-[#6b7280] hover:text-[#111827] transition-colors"
+          style={{ bottom: 140, right: 28 }}
+        >
+          <Minimize2 className="w-3 h-3" />
+        </button>
+      )}
+
+      {!miniMapVisible && (
+        <button
+          onClick={toggleMiniMap}
+          className="absolute bottom-3 z-40 w-8 h-8 rounded-md bg-white border border-[#e5e7eb] flex items-center justify-center text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] transition-colors"
+          style={{ right: 80 }}
+        >
+          <Map className="w-4 h-4" />
+        </button>
+      )}
 
       <input
         ref={fileInputRef}

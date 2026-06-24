@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react"
 import { Handle, Position } from "@xyflow/react"
-import { Download, Upload, Plus, X } from "lucide-react"
+import { Download, Upload, Plus, X, Info } from "lucide-react"
 import type { NodeData, FieldConfig, FieldType } from "@/lib/types"
 import { useWorkflowStore } from "@/stores/workflow-store"
 import NodeWrapper from "./NodeWrapper"
@@ -11,14 +11,6 @@ interface Props {
   id: string
   data: NodeData
   selected?: boolean
-}
-
-function handleColor(handleType: string): string {
-  return handleType === "image" ? "#ec4899" : "#8b5cf6"
-}
-
-function fieldTypeToHandleType(fieldType: FieldType): string {
-  return fieldType === "image_field" ? "image" : "text"
 }
 
 export default function RequestInputsNode({ id, data, selected }: Props) {
@@ -125,20 +117,27 @@ export default function RequestInputsNode({ id, data, selected }: Props) {
 
   return (
     <NodeWrapper nodeId={id} selected={selected}>
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-[#2a2a35]">
-        <Download className="w-4 h-4 text-purple" />
-        <span className="text-sm font-medium text-white">Request Inputs</span>
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-[#e5e7eb]">
+        <Download className="w-4 h-4 text-blue-500" />
+        <span className="text-sm font-semibold text-blue-600">Request Inputs</span>
+        <Info className="w-3.5 h-3.5 text-[#9ca3af] ml-auto" />
       </div>
 
       <div className="flex flex-col gap-1 p-3">
         {fields.map((field) => {
           const connected = isFieldConnected(field.id)
-          const hType = fieldTypeToHandleType(field.type)
+          const isText = field.type === "text_field"
 
           return (
             <div key={field.id} className="relative flex items-start gap-2 group">
+              <div
+                className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${
+                  isText ? "bg-amber-500" : "bg-blue-500"
+                }`}
+              />
+
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-0.5 mb-1">
                   {editingFieldId === field.id ? (
                     <input
                       ref={editInputRef}
@@ -147,28 +146,30 @@ export default function RequestInputsNode({ id, data, selected }: Props) {
                       onChange={(e) => setEditingName(e.target.value)}
                       onBlur={commitRename}
                       onKeyDown={handleRenameKeyDown}
-                      className="text-xs font-medium text-white bg-[#1a1a20] border border-[#2a2a35] rounded px-1.5 py-0.5 w-full outline-none focus:border-purple"
+                      className="text-xs font-medium text-[#111827] bg-[#f9fafb] border border-[#e5e7eb] rounded px-1.5 py-0.5 outline-none focus:border-[#6366f1] flex-1"
                     />
                   ) : (
                     <span
-                      className="text-xs font-medium text-text-secondary cursor-pointer hover:text-text-primary truncate"
+                      className="text-xs font-medium text-[#6b7280] cursor-pointer hover:text-[#111827] truncate select-none"
                       onDoubleClick={() => handleDoubleClickFieldName(field)}
                       title="Double-click to rename"
                     >
                       {field.name}
                     </span>
                   )}
+                  <span className="text-red-500 text-xs leading-none">*</span>
+                  <Info className="w-3 h-3 text-[#9ca3af] flex-shrink-0" />
                   {fields.length > 1 && (
                     <button
                       onClick={() => handleRemoveField(field.id)}
-                      className="opacity-0 group-hover:opacity-100 text-text-muted hover:text-red transition-opacity ml-1 flex-shrink-0"
+                      className="opacity-0 group-hover:opacity-100 text-[#9ca3af] hover:text-red-500 transition-opacity ml-auto flex-shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
 
-                {field.type === "text_field" ? (
+                {isText ? (
                   <textarea
                     value={field.value}
                     onChange={(e) => updateFieldValue(id, field.id, e.target.value)}
@@ -176,9 +177,9 @@ export default function RequestInputsNode({ id, data, selected }: Props) {
                     placeholder="Enter text..."
                     rows={2}
                     className={`
-                      w-full text-xs bg-[#1a1a20] border border-[#2a2a35] rounded-lg px-2.5 py-2
-                      text-white placeholder:text-text-muted outline-none resize-none
-                      focus:border-purple transition-colors
+                      w-full text-xs bg-[#f9fafb] border border-[#e5e7eb] rounded-lg px-2.5 py-2
+                      text-[#111827] placeholder:text-[#9ca3af] outline-none resize-none
+                      focus:border-[#6366f1] transition-colors
                       ${connected ? "opacity-40 cursor-not-allowed" : ""}
                     `}
                   />
@@ -187,9 +188,9 @@ export default function RequestInputsNode({ id, data, selected }: Props) {
                     onClick={() => !connected && handleUploadClick(field.id)}
                     className={`
                       flex flex-col items-center justify-center gap-1.5
-                      border border-dashed border-[#2a2a35] rounded-lg px-3 py-4
+                      border border-dashed border-[#d1d5db] rounded-lg px-3 py-4
                       transition-colors
-                      ${connected ? "opacity-40 cursor-not-allowed" : "cursor-pointer hover:border-purple"}
+                      ${connected ? "opacity-40 cursor-not-allowed" : "cursor-pointer hover:border-[#6366f1]"}
                     `}
                   >
                     {field.value ? (
@@ -200,13 +201,13 @@ export default function RequestInputsNode({ id, data, selected }: Props) {
                       />
                     ) : uploadingFieldId === field.id ? (
                       <>
-                        <div className="w-5 h-5 border-2 border-purple border-t-transparent rounded-full animate-spin" />
-                        <span className="text-xs text-text-muted">Uploading...</span>
+                        <div className="w-5 h-5 border-2 border-[#6366f1] border-t-transparent rounded-full animate-spin" />
+                        <span className="text-xs text-[#9ca3af]">Uploading...</span>
                       </>
                     ) : (
                       <>
-                        <Upload className="w-5 h-5 text-text-muted" />
-                        <span className="text-xs text-text-muted">Upload Image</span>
+                        <Upload className="w-5 h-5 text-[#9ca3af]" />
+                        <span className="text-xs text-[#9ca3af]">Click to upload</span>
                       </>
                     )}
                   </div>
@@ -221,8 +222,8 @@ export default function RequestInputsNode({ id, data, selected }: Props) {
                 style={{
                   width: 10,
                   height: 10,
-                  background: handleColor(hType),
-                  border: `2px solid ${handleColor(hType)}`,
+                  background: isText ? "#f59e0b" : "#3b82f6",
+                  border: isText ? "2px solid #f59e0b" : "2px solid #3b82f6",
                 }}
               />
             </div>
@@ -232,23 +233,23 @@ export default function RequestInputsNode({ id, data, selected }: Props) {
         <div className="relative mt-1" ref={menuRef}>
           <button
             onClick={() => setShowAddMenu((v) => !v)}
-            className="flex items-center gap-1 text-xs text-text-muted hover:text-purple transition-colors px-2 py-1"
+            className="flex items-center gap-1 text-xs text-[#6b7280] hover:text-[#6366f1] transition-colors px-2 py-1"
           >
             <Plus className="w-3.5 h-3.5" />
             Add Field
           </button>
 
           {showAddMenu && (
-            <div className="absolute bottom-full left-0 mb-1 bg-[#1a1a1f] border border-[#2a2a32] rounded-lg shadow-lg py-1 z-10 min-w-[130px]">
+            <div className="absolute bottom-full left-0 mb-1 bg-white border border-[#e5e7eb] rounded-lg shadow-lg py-1 z-10 min-w-[130px]">
               <button
                 onClick={() => handleAddField("text_field")}
-                className="w-full text-left px-3 py-1.5 text-xs text-text-secondary hover:text-white hover:bg-surface-active transition-colors"
+                className="w-full text-left px-3 py-1.5 text-xs text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] transition-colors"
               >
                 Text Field
               </button>
               <button
                 onClick={() => handleAddField("image_field")}
-                className="w-full text-left px-3 py-1.5 text-xs text-text-secondary hover:text-white hover:bg-surface-active transition-colors"
+                className="w-full text-left px-3 py-1.5 text-xs text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] transition-colors"
               >
                 Image Field
               </button>

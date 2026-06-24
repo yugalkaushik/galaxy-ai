@@ -16,8 +16,8 @@ export default function NodeWrapper({ nodeId, selected, children }: NodeWrapperP
   return (
     <div
       className={`
-        bg-[#17171c] border rounded-xl min-w-[320px]
-        ${selected ? "border-purple" : "border-[#2a2a35]"}
+        bg-white rounded-xl border border-[#e5e7eb] shadow-sm min-w-[280px] max-w-[320px]
+        ${selected ? "ring-2 ring-[#6366f1] ring-offset-1" : ""}
         ${isExecuting ? "animate-pulse-glow" : ""}
       `}
     >

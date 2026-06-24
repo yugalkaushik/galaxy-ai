@@ -3,12 +3,16 @@ import { create } from 'zustand'
 interface CanvasState {
   isSidebarOpen: boolean
   isNodePickerOpen: boolean
+  isLeftSidebarCollapsed: boolean
+  bottomToolbarExpanded: boolean
   selectedNodeIds: Set<string>
   miniMapVisible: boolean
   fitView: boolean
   toolbarPosition: { x: number; y: number }
   toggleSidebar: () => void
   toggleNodePicker: () => void
+  toggleLeftSidebar: () => void
+  toggleBottomToolbar: () => void
   selectNode: (id: string) => void
   clearSelection: () => void
   toggleMiniMap: () => void
@@ -19,6 +23,8 @@ interface CanvasState {
 export const useCanvasStore = create<CanvasState>()((set) => ({
   isSidebarOpen: false,
   isNodePickerOpen: false,
+  isLeftSidebarCollapsed: false,
+  bottomToolbarExpanded: true,
   selectedNodeIds: new Set<string>(),
   miniMapVisible: true,
   fitView: false,
@@ -30,6 +36,14 @@ export const useCanvasStore = create<CanvasState>()((set) => ({
 
   toggleNodePicker: () => {
     set((state) => ({ isNodePickerOpen: !state.isNodePickerOpen }))
+  },
+
+  toggleLeftSidebar: () => {
+    set((state) => ({ isLeftSidebarCollapsed: !state.isLeftSidebarCollapsed }))
+  },
+
+  toggleBottomToolbar: () => {
+    set((state) => ({ bottomToolbarExpanded: !state.bottomToolbarExpanded }))
   },
 
   selectNode: (id) => {

@@ -1,34 +1,35 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useState, useEffect } from "react"
 import {
+  Plus,
   Undo2,
   Redo2,
+  ZoomIn,
+  ZoomOut,
   Maximize2,
-  Save,
-  Download,
-  Upload,
-  Play,
-  SquarePlay,
-  FlaskConical,
+  Grid3X3,
+  Hand,
+  ChevronLeft,
+  ChevronRight,
+  Command,
+  StickyNote,
 } from "lucide-react"
 import * as Tooltip from "@radix-ui/react-tooltip"
+import { useReactFlow } from "@xyflow/react"
 import { useWorkflowStore } from "@/stores/workflow-store"
 import { useCanvasStore } from "@/stores/canvas-store"
-import { sampleNodes, sampleEdges } from "@/lib/sample-workflow"
 
-function ToolbarButton({
+function ToolbarIconButton({
   onClick,
   icon,
   label,
   disabled = false,
-  green = false,
 }: {
   onClick: () => void
   icon: React.ReactNode
   label: string
   disabled?: boolean
-  green?: boolean
 }) {
   return (
     <Tooltip.Provider delayDuration={300}>
@@ -37,21 +38,19 @@ function ToolbarButton({
           <button
             onClick={onClick}
             disabled={disabled}
-            className={`flex items-center justify-center w-9 h-9 rounded-lg text-text-muted hover:text-white hover:bg-[#252530] disabled:opacity-30 disabled:cursor-not-allowed transition-colors ${
-              green ? "!text-[#22c55e] hover:!text-[#22c55e]" : ""
-            }`}
+            className="flex items-center justify-center w-8 h-8 rounded-md text-[#111827] hover:bg-[#f3f4f6] disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0"
           >
             {icon}
           </button>
         </Tooltip.Trigger>
         <Tooltip.Portal>
           <Tooltip.Content
-            side="right"
-            sideOffset={8}
-            className="px-2.5 py-1.5 text-xs bg-[#1a1a20] border border-[#2a2a32] rounded-lg text-white shadow-lg"
+            side="top"
+            sideOffset={6}
+            className="px-2.5 py-1.5 text-xs bg-[#1a1a2e] text-white rounded-lg shadow-lg"
           >
             {label}
-            <Tooltip.Arrow className="fill-[#2a2a32]" />
+            <Tooltip.Arrow className="fill-[#1a1a2e]" />
           </Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>
@@ -59,137 +58,133 @@ function ToolbarButton({
   )
 }
 
+function Divider() {
+  return <div className="w-px h-5 bg-[#e5e7eb] shrink-0" />
+}
+
 export default function FloatingToolbar() {
   const canUndo = useWorkflowStore((s) => s.canUndo)
   const canRedo = useWorkflowStore((s) => s.canRedo)
   const undo = useWorkflowStore((s) => s.undo)
   const redo = useWorkflowStore((s) => s.redo)
-  const isWorkflowRunning = useWorkflowStore((s) => s.isWorkflowRunning)
-  const nodes = useWorkflowStore((s) => s.nodes)
-  const loadWorkflow = useWorkflowStore((s) => s.loadWorkflow)
+  const toggleNodePicker = useCanvasStore((s) => s.toggleNodePicker)
+  const expanded = useCanvasStore((s) => s.bottomToolbarExpanded)
+  const toggleBottomToolbar = useCanvasStore((s) => s.toggleBottomToolbar)
   const triggerFitView = useCanvasStore((s) => s.triggerFitView)
+  const addNode = useWorkflowStore((s) => s.addNode)
 
-  const selectedNodeIds = nodes.filter((n) => n.selected).map((n) => n.id)
-  const hasSelection = selectedNodeIds.length > 0 && selectedNodeIds.length < nodes.length
+  const { zoomIn, zoomOut, getZoom, screenToFlowPosition } = useReactFlow()
+  const [zoomPercent, setZoomPercent] = useState(100)
 
-  const handleLoadSample = useCallback(() => {
-    loadWorkflow(sampleNodes, sampleEdges)
-  }, [loadWorkflow])
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setZoomPercent(Math.round(getZoom() * 100))
+    }, 200)
+    return () => clearInterval(interval)
+  }, [getZoom])
 
-  const handleSave = useCallback(async () => {
-    const workflowId = window.location.pathname.split("/").pop()
-    if (!workflowId) return
-    const s = useWorkflowStore.getState()
-    await fetch(`/api/workflows/${workflowId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nodes: s.nodes, edges: s.edges }),
-    }).catch(() => {})
-  }, [])
-
-  const handleExport = useCallback(() => {
-    const s = useWorkflowStore.getState()
-    const data = JSON.stringify({ nodes: s.nodes, edges: s.edges }, null, 2)
-    const blob = new Blob([data], { type: "application/json" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = "workflow-export.json"
-    a.click()
-    URL.revokeObjectURL(url)
-  }, [])
-
-  const handleImport = useCallback(() => {
-    const input = document.querySelector<HTMLInputElement>(
-      'input[type="file"][accept=".json"]',
-    )
-    input?.click()
-  }, [])
-
-  const handleRun = useCallback(async () => {
-    const workflowId = window.location.pathname.split("/").pop()
-    if (!workflowId) return
-    await fetch("/api/execute", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workflowId }),
-    }).catch(() => {})
-  }, [])
-
-  const handleRunSelected = useCallback(async () => {
-    const workflowId = window.location.pathname.split("/").pop()
-    if (!workflowId || !hasSelection) return
-    await fetch("/api/execute", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workflowId, nodeIds: selectedNodeIds }),
-    }).catch(() => {})
-  }, [hasSelection, selectedNodeIds])
+  const handleAddStickyNote = useCallback(() => {
+    const { x, y } = screenToFlowPosition({
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+    })
+    addNode("sticky-note", { x, y })
+  }, [addNode, screenToFlowPosition])
 
   return (
-    <div className="absolute top-4 left-4 z-40 flex flex-col gap-1 bg-[#131316] border border-[#2a2a32] rounded-xl p-1 shadow-lg">
-      <ToolbarButton
-        onClick={undo}
-        icon={<Undo2 className="w-4 h-4" />}
-        label="Undo (Ctrl+Z)"
-        disabled={!canUndo}
-      />
-      <ToolbarButton
-        onClick={redo}
-        icon={<Redo2 className="w-4 h-4" />}
-        label="Redo (Ctrl+Shift+Z)"
-        disabled={!canRedo}
-      />
-
-      <div className="w-full h-px bg-[#2a2a32] my-0.5" />
-
-      <ToolbarButton
-        onClick={() => triggerFitView()}
-        icon={<Maximize2 className="w-4 h-4" />}
-        label="Fit View"
-      />
-      <ToolbarButton
-        onClick={handleSave}
-        icon={<Save className="w-4 h-4" />}
-        label="Save (Ctrl+S)"
-      />
-
-      <div className="w-full h-px bg-[#2a2a32] my-0.5" />
-
-      <ToolbarButton
-        onClick={handleExport}
-        icon={<Download className="w-4 h-4" />}
-        label="Export (Ctrl+E)"
-      />
-      <ToolbarButton
-        onClick={handleImport}
-        icon={<Upload className="w-4 h-4" />}
-        label="Import Workflow"
-      />
-      <ToolbarButton
-        onClick={handleLoadSample}
-        icon={<FlaskConical className="w-4 h-4" />}
-        label="Load Sample Workflow"
-      />
-
-      <div className="w-full h-px bg-[#2a2a32] my-0.5" />
-
-      <ToolbarButton
-        onClick={handleRun}
-        icon={<Play className="w-4 h-4" />}
-        label="Run Workflow"
-        disabled={isWorkflowRunning}
-        green
-      />
-      {hasSelection && (
-        <ToolbarButton
-          onClick={handleRunSelected}
-          icon={<SquarePlay className="w-4 h-4" />}
-          label={`Run Selected (${selectedNodeIds.length})`}
-          disabled={isWorkflowRunning}
-          green
+    <>
+      <div className="absolute bottom-3 z-40 flex items-center h-10 bg-white border border-[#e5e7eb] rounded-xl px-3" style={{ left: "24px" }}>
+        <ToolbarIconButton
+          onClick={toggleBottomToolbar}
+          icon={
+            expanded ? (
+              <ChevronLeft className="w-4 h-4" />
+            ) : (
+              <ChevronRight className="w-4 h-4" />
+            )
+          }
+          label={expanded ? "Collapse toolbar" : "Expand toolbar"}
         />
-      )}
-    </div>
+
+        {expanded && (
+          <>
+            <Divider />
+
+            <ToolbarIconButton
+              onClick={undo}
+              icon={<Undo2 className="w-4 h-4" />}
+              label="Undo (Ctrl+Z)"
+              disabled={!canUndo}
+            />
+            <ToolbarIconButton
+              onClick={redo}
+              icon={<Redo2 className="w-4 h-4" />}
+              label="Redo (Ctrl+Shift+Z)"
+              disabled={!canRedo}
+            />
+
+            <Divider />
+
+            <ToolbarIconButton
+              onClick={() => {}}
+              icon={<Command className="w-4 h-4" />}
+              label="Keyboard shortcuts"
+            />
+
+            <Divider />
+
+            <ToolbarIconButton
+              onClick={() => zoomOut({ duration: 200 })}
+              icon={<ZoomOut className="w-4 h-4" />}
+              label="Zoom out"
+            />
+            <span className="text-xs font-medium text-[#6b7280] w-10 text-center select-none tabular-nums">
+              {zoomPercent}%
+            </span>
+            <ToolbarIconButton
+              onClick={() => zoomIn({ duration: 200 })}
+              icon={<ZoomIn className="w-4 h-4" />}
+              label="Zoom in"
+            />
+
+            <Divider />
+
+            <ToolbarIconButton
+              onClick={triggerFitView}
+              icon={<Maximize2 className="w-4 h-4" />}
+              label="Fit to screen"
+            />
+            <ToolbarIconButton
+              onClick={() => {}}
+              icon={<Grid3X3 className="w-4 h-4" />}
+              label="Toggle grid"
+            />
+
+            <Divider />
+
+            <ToolbarIconButton
+              onClick={() => {}}
+              icon={<Hand className="w-4 h-4" />}
+              label="Pan mode"
+            />
+          </>
+        )}
+      </div>
+
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 h-10 bg-white border border-[#e5e7eb] rounded-xl px-2">
+        <button
+          onClick={handleAddStickyNote}
+          className="flex items-center justify-center w-8 h-8 rounded-md text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] transition-colors"
+        >
+          <StickyNote className="w-4 h-4" />
+        </button>
+        <button
+          onClick={toggleNodePicker}
+          className="flex items-center justify-center w-9 h-10 rounded-md text-[#6b7280] hover:text-[#6366f1] hover:bg-[#f3f4f6] transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+        </button>
+      </div>
+    </>
   )
 }

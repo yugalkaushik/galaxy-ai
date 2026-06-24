@@ -81,6 +81,12 @@ function defaultDataForType(type: NodeType): NodeData {
         label: 'Response',
         nodeType: 'response',
       }
+    case 'sticky-note':
+      return {
+        label: 'Sticky Note',
+        nodeType: 'sticky-note',
+        content: '',
+      }
   }
 }
 
@@ -106,6 +112,7 @@ const HANDLE_META_MAP: Record<NodeType, HandleMeta[]> = {
   'response': [
     { id: 'result', type: 'text', label: 'Result' },
   ],
+  'sticky-note': [],
 }
 
 function getHandleMeta(nodeType: NodeType, handleId: string, fields?: FieldConfig[]): HandleMeta | undefined {
@@ -153,10 +160,15 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
 
   onConnect: (connection) => {
     const { nodes } = get()
+    const targetNode = nodes.find((n) => n.id === connection.target)
     const sourceType = getHandleType(nodes, connection.source, connection.sourceHandle)
     const targetType = getHandleType(nodes, connection.target, connection.targetHandle)
 
-    if (!sourceType || !targetType || sourceType !== targetType) {
+    if (!sourceType || !targetType) {
+      return
+    }
+
+    if (targetNode?.data.nodeType !== 'response' && sourceType !== targetType) {
       return
     }
 

@@ -50,7 +50,7 @@ export const sampleNodes: Node<NodeData>[] = [
     type: 'gemini',
     position: { x: 500, y: 600 },
     data: {
-      label: 'Gemini 3.1 Pro',
+      label: 'Gemini 3.1 Pro #1',
       nodeType: 'gemini',
       geminiConfig: {
         model: 'gemini-2.5-pro',
@@ -66,7 +66,7 @@ export const sampleNodes: Node<NodeData>[] = [
     type: 'gemini',
     position: { x: 900, y: 600 },
     data: {
-      label: 'Gemini 3.1 Pro',
+      label: 'Gemini 3.1 Pro #2',
       nodeType: 'gemini',
       geminiConfig: {
         model: 'gemini-2.5-pro',
@@ -83,7 +83,7 @@ export const sampleNodes: Node<NodeData>[] = [
     type: 'gemini',
     position: { x: 1300, y: 300 },
     data: {
-      label: 'Gemini 3.1 Pro',
+      label: 'Final Gemini 3.1 Pro',
       nodeType: 'gemini',
       geminiConfig: {
         model: 'gemini-2.5-pro',
@@ -114,7 +114,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-1',
     targetHandle: 'prompt',
     animated: true,
-    style: { stroke: '#7c3aed', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
   },
   {
     id: 'edge-gemini-1->gemini-2',
@@ -123,7 +123,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-2',
     targetHandle: 'prompt',
     animated: true,
-    style: { stroke: '#7c3aed', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
   },
   {
     id: 'edge-gemini-2->gemini-3',
@@ -132,7 +132,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-3',
     targetHandle: 'prompt',
     animated: true,
-    style: { stroke: '#7c3aed', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
   },
   {
     id: 'edge-crop-1->gemini-3',
@@ -141,7 +141,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-3',
     targetHandle: 'image-vision',
     animated: true,
-    style: { stroke: '#7c3aed', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
   },
   {
     id: 'edge-crop-2->gemini-3',
@@ -150,7 +150,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-3',
     targetHandle: 'image-vision',
     animated: true,
-    style: { stroke: '#7c3aed', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
   },
   {
     id: 'edge-crop-2->resp-1',
@@ -159,7 +159,7 @@ export const sampleEdges: Edge[] = [
     target: 'resp-1',
     targetHandle: 'result',
     animated: true,
-    style: { stroke: '#7c3aed', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
   },
   {
     id: 'edge-gemini-3->resp-1',
@@ -168,8 +168,8 @@ export const sampleEdges: Edge[] = [
     target: 'resp-1',
     targetHandle: 'result',
     animated: true,
-    style: { stroke: '#7c3aed', strokeWidth: 2 },
+    style: { stroke: '#f59e0b', strokeWidth: 2 },
   },
 ]
 
-export const sampleWorkflowName = 'Product Marketing Workflow'
+export const sampleWorkflowName = 'AI Racing Car Generator'
