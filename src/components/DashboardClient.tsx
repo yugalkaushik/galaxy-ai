@@ -282,7 +282,7 @@ export default function DashboardClient() {
               onClick={() => createWorkflow(tmpl)}
             >
               <div className="h-[140px] w-full bg-[#e5e7eb] overflow-hidden rounded-lg relative">
-                <NextImage src="/porsche.jpeg" alt="AI RACING CAR GENERATOR" fill unoptimized className="object-cover rounded-lg" />
+                <NextImage src="/porsche.jpeg" alt="AI RACING CAR GENERATOR" loading="eager" fill unoptimized className="object-cover rounded-lg" />
               </div>
               <div className="px-2 py-1.5 bg-[#f3f4f6]">
                 <p className="text-xs font-medium text-[#111827] text-center">{tmpl.name}</p>
@@ -338,7 +338,7 @@ export default function DashboardClient() {
               onClick={() => router.push(`/workflow/${wf.id}`)}
             >
               <div className="h-[140px] w-full bg-[#e5e7eb] relative rounded-lg">
-                <NextImage src="/porsche.jpeg" alt={wf.name} fill unoptimized className="object-cover rounded-lg" />
+                <NextImage src="/porsche.jpeg" alt={wf.name} loading="eager" fill unoptimized className="object-cover rounded-lg" />
 
                 <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
@@ -405,6 +405,21 @@ export default function DashboardClient() {
                 {wf.status === "running" && (
                   <span className="absolute bottom-2 left-2 px-2 py-0.5 text-xs rounded-full bg-[#eef2ff] text-[#6366f1] animate-pulse">
                     Running
+                  </span>
+                )}
+                {wf.status === "success" && (
+                  <span className="absolute bottom-2 left-2 px-2 py-0.5 text-xs rounded-full bg-[#dcfce7] text-[#15803d]">
+                    Completed
+                  </span>
+                )}
+                {wf.status === "failed" && (
+                  <span className="absolute bottom-2 left-2 px-2 py-0.5 text-xs rounded-full bg-[#fef2f2] text-[#dc2626]">
+                    Failed
+                  </span>
+                )}
+                {wf.status === "partial" && (
+                  <span className="absolute bottom-2 left-2 px-2 py-0.5 text-xs rounded-full bg-[#fef9c3] text-[#a16207]">
+                    Partial
                   </span>
                 )}
               </div>

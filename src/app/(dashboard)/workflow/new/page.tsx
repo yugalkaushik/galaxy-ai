@@ -2,8 +2,7 @@ import { auth } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 
-export default async fun
-ction NewWorkflowPage() {
+export default async function NewWorkflowPage() {
   const { userId } = await auth()
 
   if (!userId) {
@@ -17,7 +16,7 @@ ction NewWorkflowPage() {
       nodes: [
         {
           id: "request-inputs",
-          type: "default",
+          type: "request-inputs",
           position: { x: 100, y: 100 },
           data: {
             label: "Request Inputs",
@@ -30,7 +29,7 @@ ction NewWorkflowPage() {
         },
         {
           id: "response",
-          type: "default",
+          type: "response",
           position: { x: 700, y: 100 },
           data: {
             label: "Response",

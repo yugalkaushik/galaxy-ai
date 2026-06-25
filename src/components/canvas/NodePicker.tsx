@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback, useRef, useEffect } from "react"
-import { Search, Crop, Sparkles, StickyNote } from "lucide-react"
+import { Search, Crop, Sparkles } from "lucide-react"
 import type { NodeType } from "@/lib/types"
 import { useWorkflowStore } from "@/stores/workflow-store"
 import { useCanvasStore } from "@/stores/canvas-store"
@@ -25,17 +25,10 @@ const NODE_CARDS: NodeCardDef[] = [
   },
   {
     type: "gemini",
-    name: "Gemini 2.5 Pro",
-    description: "AI-powered text generation and image analysis",
+    name: "Gemini 3.1 Pro",
+    description: "AI-powered text generation with vision",
     category: "other",
     icon: <Sparkles className="w-4 h-4" />,
-  },
-  {
-    type: "sticky-note",
-    name: "Sticky Note",
-    description: "Add a note to the canvas",
-    category: "other",
-    icon: <StickyNote className="w-4 h-4" />,
   },
 ]
 
@@ -52,10 +45,10 @@ type CatKey = (typeof CATEGORIES)[number]["key"]
 export default function NodePicker() {
   const [search, setSearch] = useState("")
   const [activeTab, setActiveTab] = useState<CatKey>("image")
+  const [recentTypes, setRecentTypes] = useState<NodeType[]>([])
   const isOpen = useCanvasStore((s) => s.isNodePickerOpen)
   const toggleNodePicker = useCanvasStore((s) => s.toggleNodePicker)
   const addNode = useWorkflowStore((s) => s.addNode)
-  const pushSnapshot = useWorkflowStore((s) => s.pushSnapshot)
   const reactFlow = useReactFlow()
   const ref = useRef<HTMLDivElement>(null)
 
@@ -71,19 +64,26 @@ export default function NodePicker() {
 
   const addNodeToCanvas = useCallback(
     (type: NodeType) => {
-      pushSnapshot()
       const { x, y } = reactFlow.screenToFlowPosition({
         x: window.innerWidth / 2,
         y: window.innerHeight / 2,
       })
       addNode(type, { x, y })
+      setRecentTypes((prev) => {
+        const filtered = prev.filter((t) => t !== type)
+        return [type, ...filtered].slice(0, 5)
+      })
       toggleNodePicker()
     },
-    [pushSnapshot, reactFlow, addNode, toggleNodePicker],
+    [reactFlow, addNode, toggleNodePicker],
   )
 
   const filtered = NODE_CARDS.filter((c) => {
-    if (activeTab !== "recent" && c.category !== activeTab) return false
+    if (activeTab === "recent") {
+      if (recentTypes.length === 0) return true
+      return recentTypes.includes(c.type)
+    }
+    if (c.category !== activeTab) return false
     if (search && !c.name.toLowerCase().includes(search.toLowerCase()))
       return false
     return true

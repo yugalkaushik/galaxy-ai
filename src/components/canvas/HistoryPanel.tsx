@@ -110,10 +110,21 @@ export default function HistoryPanel({ workflowId, isOpen, onClose }: HistoryPan
                             {nr.error && (
                               <p className="text-[10px] text-[#dc2626] mt-0.5 ml-3.5">{nr.error}</p>
                             )}
+                            {nr.inputs && Object.keys(nr.inputs).length > 0 && (
+                              <div className="mt-0.5 ml-3.5">
+                                <span className="text-[10px] font-medium text-[#9ca3af]">Inputs</span>
+                                <pre className="text-[10px] text-[#6b7280] bg-[#f9fafb] rounded p-1.5 overflow-x-auto max-h-14">
+                                  {JSON.stringify(nr.inputs, null, 2)}
+                                </pre>
+                              </div>
+                            )}
                             {nr.outputs && Object.keys(nr.outputs).length > 0 && (
-                              <pre className="text-[10px] text-[#6b7280] mt-0.5 ml-3.5 bg-[#f9fafb] rounded p-1.5 overflow-x-auto max-h-20">
-                                {JSON.stringify(nr.outputs, null, 2)}
-                              </pre>
+                              <div className="mt-0.5 ml-3.5">
+                                <span className="text-[10px] font-medium text-[#9ca3af]">Outputs</span>
+                                <pre className="text-[10px] text-[#6b7280] bg-[#f9fafb] rounded p-1.5 overflow-x-auto max-h-20">
+                                  {JSON.stringify(nr.outputs, null, 2)}
+                                </pre>
+                              </div>
                             )}
                           </div>
                         )

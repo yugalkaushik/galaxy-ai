@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Command,
   StickyNote,
+  Play,
 } from "lucide-react"
 import * as Tooltip from "@radix-ui/react-tooltip"
 import { useReactFlow } from "@xyflow/react"
@@ -71,10 +72,33 @@ export default function FloatingToolbar() {
   const expanded = useCanvasStore((s) => s.bottomToolbarExpanded)
   const toggleBottomToolbar = useCanvasStore((s) => s.toggleBottomToolbar)
   const triggerFitView = useCanvasStore((s) => s.triggerFitView)
+  const gridVisible = useCanvasStore((s) => s.gridVisible)
+  const toggleGrid = useCanvasStore((s) => s.toggleGrid)
   const addNode = useWorkflowStore((s) => s.addNode)
+  const nodes = useWorkflowStore((s) => s.nodes)
 
   const { zoomIn, zoomOut, getZoom, screenToFlowPosition } = useReactFlow()
   const [zoomPercent, setZoomPercent] = useState(100)
+
+  const selectedNonProtectedNodes = nodes.filter(
+    (n) =>
+      n.selected &&
+      n.data.nodeType !== "request-inputs" &&
+      n.data.nodeType !== "response",
+  )
+  const canRunSelected = selectedNonProtectedNodes.length >= 1
+
+  const handleRunSelected = useCallback(async () => {
+    const workflowId = window.location.pathname.split("/").pop()
+    if (!workflowId || !canRunSelected) return
+
+    const nodeIds = selectedNonProtectedNodes.map((n) => n.id)
+    await fetch("/api/execute", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workflowId, nodeIds }),
+    }).catch(() => {})
+  }, [selectedNonProtectedNodes, canRunSelected])
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -126,7 +150,7 @@ export default function FloatingToolbar() {
             <Divider />
 
             <ToolbarIconButton
-              onClick={() => {}}
+              onClick={() => window.alert("Shortcuts:\nCtrl+Z - Undo\nCtrl+Shift+Z / Ctrl+Y - Redo\nCtrl+S - Save\nCtrl+E - Export\nDelete/Backspace - Delete selected node\nShift+Click - Multi-select")}
               icon={<Command className="w-4 h-4" />}
               label="Keyboard shortcuts"
             />
@@ -155,8 +179,8 @@ export default function FloatingToolbar() {
               label="Fit to screen"
             />
             <ToolbarIconButton
-              onClick={() => {}}
-              icon={<Grid3X3 className="w-4 h-4" />}
+              onClick={toggleGrid}
+              icon={<Grid3X3 className={`w-4 h-4 ${gridVisible ? "text-[#6366f1]" : ""}`} />}
               label="Toggle grid"
             />
 
@@ -172,6 +196,15 @@ export default function FloatingToolbar() {
       </div>
 
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 h-10 bg-white border border-[#e5e7eb] rounded-xl px-2">
+        {canRunSelected && (
+          <button
+            onClick={handleRunSelected}
+            className="flex items-center justify-center w-8 h-8 rounded-md text-[#22c55e] hover:text-white hover:bg-[#22c55e] transition-colors"
+            title={`Run ${selectedNonProtectedNodes.length} selected node(s)`}
+          >
+            <Play className="w-4 h-4 fill-current" />
+          </button>
+        )}
         <button
           onClick={handleAddStickyNote}
           className="flex items-center justify-center w-8 h-8 rounded-md text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] transition-colors"

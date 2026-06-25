@@ -1,7 +1,8 @@
 import type { Node, Edge } from "@xyflow/react"
 import type { NodeData } from "@/lib/types"
-import { runGeminiTask } from "./gemini-task"
+import { task } from "@trigger.dev/sdk/v3"
 import { runCropImageTask } from "./crop-image-task"
+import { runGeminiTask } from "./gemini-task"
 
 export interface WorkflowRunInput {
   nodes: Node[]
@@ -25,7 +26,6 @@ interface ExecutionNode {
 async function executeNode(
   node: Node<NodeData>,
   inputs: Map<string, unknown>,
-  _signal?: AbortSignal
 ): Promise<unknown> {
   switch (node.data.nodeType) {
     case "request-inputs": {
@@ -56,14 +56,14 @@ async function executeNode(
       const imageInputs = inputs.get(`${node.id}:image-vision`)
       const images = Array.isArray(imageInputs)
         ? imageInputs.map(
-            (i: { croppedImageUrl?: string }) => i.croppedImageUrl || (i as string)
+            (i: { croppedImageUrl?: string }) =>
+              i.croppedImageUrl || (i as string),
           )
         : imageInputs
           ? [imageInputs as string]
           : []
-
       return runGeminiTask({
-        model: node.data.geminiConfig?.model ?? "gemini-1.5-flash",
+        model: node.data.geminiConfig?.model ?? "gemini-2.5-pro",
         prompt,
         systemPrompt:
           (inputs.get(`${node.id}:system-prompt`) as string) ||
@@ -78,10 +78,15 @@ async function executeNode(
     case "response": {
       return inputs.get(`${node.id}:result`)
     }
+
+    default:
+      return null
   }
 }
 
-export async function runWorkflow(input: WorkflowRunInput): Promise<WorkflowRunOutput> {
+async function executeWorkflow(
+  input: WorkflowRunInput,
+): Promise<WorkflowRunOutput> {
   const nodeMap = new Map<string, ExecutionNode>()
   const targetIds = new Set(input.nodeIds)
 
@@ -111,10 +116,10 @@ export async function runWorkflow(input: WorkflowRunInput): Promise<WorkflowRunO
   >()
 
   const inDegree = new Map<string, number>()
-  for (const [id, node] of nodeMap) {
+  for (const [id, execNode] of nodeMap) {
     inDegree.set(
       id,
-      node.dependencies.filter((d) => nodeMap.has(d)).length
+      execNode.dependencies.filter((d) => nodeMap.has(d)).length,
     )
   }
 
@@ -168,3 +173,10 @@ export async function runWorkflow(input: WorkflowRunInput): Promise<WorkflowRunO
 
   return { nodeResults }
 }
+
+export const runWorkflow = task({
+  id: "run-workflow",
+  run: executeWorkflow,
+})
+
+export { executeWorkflow }

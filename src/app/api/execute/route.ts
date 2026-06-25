@@ -3,7 +3,7 @@ import { z } from "zod"
 import { auth } from "@clerk/nextjs/server"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
-import { runWorkflow } from "@/trigger/workflow-runner"
+import { executeWorkflow } from "@/trigger/workflow-runner"
 import type { Node, Edge } from "@xyflow/react"
 import type { NodeData } from "@/lib/types"
 
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       data: { status: "running" },
     })
 
-    runWorkflow({
+    executeWorkflow({
       nodes: workflowNodes,
       edges: workflowEdges,
       nodeIds: isPartial ? nodeIds : undefined,
@@ -124,9 +124,28 @@ export async function POST(request: Request) {
           },
         })
 
+        const updatedNodes = [...workflowNodes]
+        for (const nodeResult of result.nodeResults) {
+          const nodeId = nodeResult[0]
+          const resultData = nodeResult[1]
+          const nodeIdx = updatedNodes.findIndex((n) => n.id === nodeId)
+          if (nodeIdx !== -1 && resultData.success) {
+            updatedNodes[nodeIdx] = {
+              ...updatedNodes[nodeIdx],
+              data: {
+                ...updatedNodes[nodeIdx].data,
+                outputs: resultData.output as Record<string, unknown>,
+              },
+            }
+          }
+        }
+
         await prisma.workflow.update({
           where: { id: workflowId },
-          data: { status: "idle" },
+          data: {
+            status: "idle",
+            nodes: updatedNodes as unknown as Prisma.InputJsonValue[],
+          },
         })
       })
       .catch(async (err: unknown) => {
@@ -141,7 +160,7 @@ export async function POST(request: Request) {
         })
         await prisma.workflow.update({
           where: { id: workflowId },
-          data: { status: "idle" },
+          data: { status: "failed" },
         })
       })
 

@@ -66,7 +66,7 @@ function defaultDataForType(type: NodeType): NodeData {
       }
     case 'gemini':
       return {
-        label: 'Gemini 2.5 Pro',
+        label: 'Gemini 3.1 Pro',
         nodeType: 'gemini',
         geminiConfig: {
           model: 'gemini-2.5-pro',
@@ -136,6 +136,31 @@ function getHandleType(nodes: Node<NodeData>[], nodeId: string, handleId: string
   return meta?.type
 }
 
+function wouldCreateCycle(
+  edges: Edge[],
+  sourceNodeId: string,
+  targetNodeId: string,
+): boolean {
+  const adjacency = new Map<string, string[]>()
+  for (const edge of edges) {
+    const neighbors = adjacency.get(edge.source) ?? []
+    neighbors.push(edge.target)
+    adjacency.set(edge.source, neighbors)
+  }
+  const visited = new Set<string>()
+  const stack = [targetNodeId]
+  while (stack.length > 0) {
+    const current = stack.pop()!
+    if (current === sourceNodeId) return true
+    if (visited.has(current)) continue
+    visited.add(current)
+    for (const neighbor of adjacency.get(current) ?? []) {
+      stack.push(neighbor)
+    }
+  }
+  return false
+}
+
 export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
   nodes: [],
   edges: [],
@@ -147,8 +172,22 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
   isWorkflowRunning: false,
 
   onNodesChange: (changes) => {
+    const hasPositionChange = changes.some(
+      (c) => c.type === "position" && !("dragging" in c && c.dragging === false),
+    )
+    const hasRemove = changes.some((c) => c.type === "remove")
+    const shouldSnapshot = hasPositionChange || hasRemove
+
     set((state) => ({
       nodes: applyNodeChanges(changes, state.nodes) as Node<NodeData>[],
+      ...(shouldSnapshot
+        ? {
+            past: [...state.past, { nodes: structuredClone(state.nodes), edges: structuredClone(state.edges) }],
+            future: [],
+            canUndo: true,
+            canRedo: false,
+          }
+        : {}),
     }))
   },
 
@@ -159,7 +198,7 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
   },
 
   onConnect: (connection) => {
-    const { nodes } = get()
+    const { nodes, edges } = get()
     const targetNode = nodes.find((n) => n.id === connection.target)
     const sourceType = getHandleType(nodes, connection.source, connection.sourceHandle)
     const targetType = getHandleType(nodes, connection.target, connection.targetHandle)
@@ -169,6 +208,18 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
     }
 
     if (targetNode?.data.nodeType !== 'response' && sourceType !== targetType) {
+      return
+    }
+
+    if (connection.source === connection.target) {
+      return
+    }
+
+    if (edges.some((e) => e.source === connection.source && e.target === connection.target && e.sourceHandle === connection.sourceHandle && e.targetHandle === connection.targetHandle)) {
+      return
+    }
+
+    if (wouldCreateCycle(edges, connection.source, connection.target)) {
       return
     }
 
@@ -189,7 +240,13 @@ export const useWorkflowStore = create<WorkflowState>()((set, get) => ({
       position,
       data: defaultDataForType(type),
     }
-    set((state) => ({ nodes: [...state.nodes, newNode] }))
+    set((state) => ({
+      nodes: [...state.nodes, newNode],
+      past: [...state.past, { nodes: structuredClone(state.nodes), edges: structuredClone(state.edges) }],
+      future: [],
+      canUndo: true,
+      canRedo: false,
+    }))
   },
 
   removeNode: (id) => {

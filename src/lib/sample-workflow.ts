@@ -114,7 +114,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-1',
     targetHandle: 'prompt',
     animated: true,
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#6366f1', strokeWidth: 2 },
   },
   {
     id: 'edge-gemini-1->gemini-2',
@@ -123,7 +123,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-2',
     targetHandle: 'prompt',
     animated: true,
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#6366f1', strokeWidth: 2 },
   },
   {
     id: 'edge-gemini-2->gemini-3',
@@ -132,7 +132,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-3',
     targetHandle: 'prompt',
     animated: true,
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#6366f1', strokeWidth: 2 },
   },
   {
     id: 'edge-crop-1->gemini-3',
@@ -141,7 +141,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-3',
     targetHandle: 'image-vision',
     animated: true,
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#6366f1', strokeWidth: 2 },
   },
   {
     id: 'edge-crop-2->gemini-3',
@@ -150,7 +150,7 @@ export const sampleEdges: Edge[] = [
     target: 'gemini-3',
     targetHandle: 'image-vision',
     animated: true,
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#6366f1', strokeWidth: 2 },
   },
   {
     id: 'edge-crop-2->resp-1',
@@ -159,7 +159,7 @@ export const sampleEdges: Edge[] = [
     target: 'resp-1',
     targetHandle: 'result',
     animated: true,
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#6366f1', strokeWidth: 2 },
   },
   {
     id: 'edge-gemini-3->resp-1',
@@ -168,8 +168,8 @@ export const sampleEdges: Edge[] = [
     target: 'resp-1',
     targetHandle: 'result',
     animated: true,
-    style: { stroke: '#f59e0b', strokeWidth: 2 },
+    style: { stroke: '#6366f1', strokeWidth: 2 },
   },
 ]
 
-export const sampleWorkflowName = 'AI Racing Car Generator'
+export const sampleWorkflowName = 'Marketing Campaign'

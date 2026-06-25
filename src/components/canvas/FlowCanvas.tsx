@@ -44,11 +44,11 @@ function nodeColorByType(type: string): string {
   }
 }
 
-const connectionLineStyle = { stroke: "#f59e0b" }
+const connectionLineStyle = { stroke: "#6366f1" }
 
 const defaultEdgeOptions = {
   animated: true,
-  style: { stroke: "#f59e0b", strokeWidth: 2 },
+  style: { stroke: "#6366f1", strokeWidth: 2 },
 }
 
 export default function FlowCanvas() {
@@ -61,6 +61,7 @@ export default function FlowCanvas() {
   const loadWorkflow = useWorkflowStore((s) => s.loadWorkflow)
 
   const miniMapVisible = useCanvasStore((s) => s.miniMapVisible)
+  const gridVisible = useCanvasStore((s) => s.gridVisible)
   const toggleMiniMap = useCanvasStore((s) => s.toggleMiniMap)
   const fitView = useCanvasStore((s) => s.fitView)
 
@@ -221,6 +222,7 @@ export default function FlowCanvas() {
           color="#d1d5db"
           gap={20}
           size={1.5}
+          style={{ display: gridVisible ? undefined : "none" }}
         />
 
         {miniMapVisible && (

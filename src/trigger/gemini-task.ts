@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI, type Part } from "@google/generative-ai"
+import { task } from "@trigger.dev/sdk/v3"
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY!)
 
@@ -16,7 +17,9 @@ export interface GeminiTaskOutput {
   model: string
 }
 
-export async function runGeminiTask(input: GeminiTaskInput): Promise<GeminiTaskOutput> {
+export async function runGeminiTask(
+  input: GeminiTaskInput,
+): Promise<GeminiTaskOutput> {
   const model = genAI.getGenerativeModel({ model: input.model })
 
   const parts: Part[] = [{ text: input.systemPrompt + "\n\n" + input.prompt }]
@@ -43,3 +46,8 @@ export async function runGeminiTask(input: GeminiTaskInput): Promise<GeminiTaskO
   const text = result.response.text()
   return { text, model: input.model }
 }
+
+export const gemini = task({
+  id: "gemini",
+  run: runGeminiTask,
+})

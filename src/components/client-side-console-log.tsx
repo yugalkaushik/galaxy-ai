@@ -4,7 +4,10 @@ import { useEffect } from "react"
 
 export function ClientSideConsoleLog() {
   useEffect(() => {
-    console.log("[NextFlow] Candidate LinkedIn: YOUR_LINKEDIN_URL_HERE")
+    const url =
+      process.env.NEXT_PUBLIC_LINKEDIN_URL ||
+      "https://linkedin.com/in/your-profile"
+    console.log(`[NextFlow] Candidate LinkedIn: ${url}`)
   }, [])
 
   return null

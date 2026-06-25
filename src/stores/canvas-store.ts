@@ -8,6 +8,7 @@ interface CanvasState {
   selectedNodeIds: Set<string>
   miniMapVisible: boolean
   fitView: boolean
+  gridVisible: boolean
   toolbarPosition: { x: number; y: number }
   toggleSidebar: () => void
   toggleNodePicker: () => void
@@ -16,6 +17,7 @@ interface CanvasState {
   selectNode: (id: string) => void
   clearSelection: () => void
   toggleMiniMap: () => void
+  toggleGrid: () => void
   triggerFitView: () => void
   setToolbarPosition: (position: { x: number; y: number }) => void
 }
@@ -28,10 +30,15 @@ export const useCanvasStore = create<CanvasState>()((set) => ({
   selectedNodeIds: new Set<string>(),
   miniMapVisible: true,
   fitView: false,
+  gridVisible: true,
   toolbarPosition: { x: 0, y: 0 },
 
   toggleSidebar: () => {
     set((state) => ({ isSidebarOpen: !state.isSidebarOpen }))
+  },
+
+  toggleGrid: () => {
+    set((state) => ({ gridVisible: !state.gridVisible }))
   },
 
   toggleNodePicker: () => {

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { ClerkProvider } from "@clerk/nextjs"
+import { ui } from "@clerk/ui"
+import ForceLightMode from "@/components/ForceLightMode"
 import { ClientSideConsoleLog } from "@/components/client-side-console-log"
 import "./globals.css"
 
@@ -19,36 +21,31 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" style={{ colorScheme: "light" }}>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              '(()=>{var m=window.matchMedia;window.matchMedia=function(q){var r=m.call(window,q);if(q.includes("prefers-color-scheme")){return{...r,matches:false,addEventListener:function(cb){r.addEventListener("change",cb)},removeEventListener:function(cb){r.removeEventListener("change",cb)}}}return r}})()',
-          }}
-        />
-      </head>
-      <body
-        className="bg-[#fafafa] text-[#111827] antialiased min-h-screen font-sans"
-        data-color-scheme="light"
-      >
+      <body className="bg-[#fafafa] text-[#111827] antialiased min-h-screen font-sans">
         <ClerkProvider
+          ui={ui}
           appearance={{
+            theme: "simple",
             variables: {
               colorPrimary: "#6366f1",
-              colorBackground: "#ffffff",
-              colorNeutral: "#6b7280",
-              colorDanger: "#ef4444",
-              colorSuccess: "#22c55e",
-              colorWarning: "#f59e0b",
               colorForeground: "#111827",
               colorMutedForeground: "#6b7280",
-              colorMuted: "#f9fafb",
+              colorBackground: "#ffffff",
               colorInput: "#f9fafb",
               colorInputForeground: "#111827",
               colorBorder: "#e5e7eb",
             },
-          } as never}
+            elements: {
+              card: "shadow-sm border border-[#e5e7eb]",
+              formButtonPrimary:
+                "bg-[#6366f1] hover:bg-[#4f46e5] text-sm font-semibold",
+              socialButtonsBlockButton:
+                "border-[#e5e7eb] text-[#111827] hover:bg-[#f3f4f6]",
+              footerActionLink: "text-[#6366f1] hover:text-[#4f46e5]",
+            },
+          }}
         >
+          <ForceLightMode />
           <ClientSideConsoleLog />
           {children}
         </ClerkProvider>
